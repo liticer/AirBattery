@@ -20,13 +20,21 @@ if [ "x$1" = "xmac" ]; then
             /^ +Address:/ && cur==n { print $2; exit }'
     }
 
+    lookup_type() {
+        echo "$btData" | awk -v n="$1" '
+            /^ +[^ ].*:$/ { cur=$0; sub(/^ +/,"",cur); sub(/:$/,"",cur) }
+            /^ +Minor Type:/ && cur==n { sub(/^ +Minor Type: */,""); print; exit }'
+    }
+
     # macOS 26+: bluetoothd exposes battery for BLE peripherals via CBPowerSource logs
     for i in `echo "$data"|grep "CBPowerSource"|grep "Power source updated"|grep "Battery"`
     do
         time=`echo $i|awk '{print $1"T"$2}'`
         name=`echo $i|grep -o "Nm '[^']*'"|head -1|sed "s/Nm '//;s/'\$//"`
         if [ "x$name" = "x" ]; then continue; fi
-        type=`echo $i|grep -o "AcCa [A-Za-z]*"|head -1|sed "s/AcCa //"`
+        acCa=`echo $i|grep -o "AcCa [A-Za-z]*"|head -1|sed "s/AcCa //"`
+        minor=`lookup_type "$name"`
+        type="${minor:-$acCa}"
         batt=`echo $i|grep -o "Battery [+-]*[0-9]*%"|grep -oE "[0-9]+"|head -1`
         stat=`echo $i|grep -o "Battery [+-]*[0-9]*%"|grep -oE "[+-]"|head -1`
         if [ "x$batt" = "x" ]; then continue; fi

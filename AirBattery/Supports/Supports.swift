@@ -573,6 +573,13 @@ func getHeadphoneModel(_ model: String) -> String {
     }
 }
 
+func resolveDeviceType(_ name: String, _ rawType: String) -> String {
+    if rawType == "Headset" && (name.contains("会议") || name.contains("麦克风") || name.range(of: "conference|speakerphone|\\bmic\\b", options: [.regularExpression, .caseInsensitive]) != nil) {
+        return "Microphone"
+    }
+    return rawType
+}
+
 func getDeviceIcon(_ d: Device) -> String {
     switch d.deviceType {
     case "blank":
@@ -612,6 +619,8 @@ func getDeviceIcon(_ d: Device) -> String {
         return "gamecontroller.fill"
     case "Headphones", "Headset":
         return "headphones"
+    case "Microphone":
+        return "microphone.fill"
     case "Speaker":
         return "hifispeaker.fill"
     case "ApplePencil":

@@ -320,7 +320,7 @@ class MagicBattery {
                            let type = info["device_minorType"] as? String,
                            (info["device_vendorID"] as? String) != "0x004C" {
                             guard let batLevel = Int(level.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "%", with: "")) else { return }
-                            AirBatteryModel.updateDevice(Device(deviceID: id, deviceType: type, deviceName: n, batteryLevel: batLevel, isCharging: 0, lastUpdate: Date().timeIntervalSince1970))
+                            AirBatteryModel.updateDevice(Device(deviceID: id, deviceType: resolveDeviceType(n, type), deviceName: n, batteryLevel: batLevel, isCharging: 0, lastUpdate: Date().timeIntervalSince1970))
                         }
                     }
                 }
@@ -338,7 +338,7 @@ class MagicBattery {
                 
                 if connected && !device.isAppleDevice {
                     if let battery = device.getValue(forKey: "batteryPercentSingle") as? Int, let name = name, let address = address, battery != 0 {
-                        let type = getDeviceType(address.replacingOccurrences(of: "-", with: ":").uppercased(),"")
+                        let type = resolveDeviceType(name, getDeviceType(address.replacingOccurrences(of: "-", with: ":").uppercased(), ""))
                         AirBatteryModel.updateDevice(Device(deviceID: address, deviceType: type, deviceName: name, batteryLevel: battery, isCharging: 0, lastUpdate: Date().timeIntervalSince1970))
                     }
                     //let left = device.getValue(forKey: "batteryPercentLeft") as? Int
